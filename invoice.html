@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travel & Tourism Invoice</title>
+    <style>
+        :root {
+            --brand: #006b56;
+            --surface: #f9fbfb;
+            --border: #d6e3e0;
+            --text: #103531;
+            --muted: #6b7d7a;
+            --white: #ffffff;
+            font-family: Helvetica, Arial, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #e8f0ef;
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .page {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 24px;
+            background: var(--white);
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.08);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: 0.02em;
+        }
+        .invoice-meta {
+            text-align: right;
+            min-width: 220px;
+        }
+        .invoice-meta label {
+            display: block;
+            margin: 10px 0 4px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .invoice-meta input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+        }
+        .section {
+            margin-top: 26px;
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--brand);
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .section-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(2, minmax(0,1fr));
+        }
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            background: var(--surface);
+        }
+        .field-group {
+            display: grid;
+            gap: 10px;
+        }
+        .field-group label {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .field-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+        }
+        .cards-row {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(4, minmax(0,1fr));
+            margin-top: 10px;
+        }
+        .cards-row select, .cards-row input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+        }
+        .table-wrapper {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        .product-summary {
+            display: flex;
+            justify-content: flex-end;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .product-summary div {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-weight: 600;
+        }
+        .product-summary span {
+            color: var(--muted);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 820px;
+        }
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--brand);
+            color: var(--white);
+            font-weight: 600;
+        }
+        .payment-row {
+            display: none;
+        }
+        td input {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .total-panel {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .totals {
+            width: 320px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            background: var(--surface);
+        }
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        .totals-row.total,
+        .totals-row.subtotal,
+        .totals-row.balance-due {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .totals-row.balance-due {
+            background: rgba(255, 0, 0, 0.08);
+            color: #9e1c1c;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin: 4px -16px 10px;
+        }
+        .totals-row.total {
+            margin-top: 10px;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+        }
+        .button-row {
+            margin-top: 24px;
+            display: grid;
+            gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 16px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--white);
+            background: var(--brand);
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+        button:hover { transform: translateY(-1px); opacity: 0.95; }
+        .secondary { background: #0c8070; }
+        .small-btn { font-size: 0.95rem; }
+        .popup-field-group {
+            display: grid;
+            gap: 10px;
+        }
+        .popup-field-group label {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .popup-field-group input,
+        .popup-field-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+        }
+        [hidden] { display: none !important; }
+        #extra-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .invoice-print {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            width: 760px;
+            padding: 28px;
+            background: #ffffff;
+            color: var(--text);
+            font-family: Inter, system-ui, sans-serif;
+            box-sizing: border-box;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .invoice-print h1,
+        .invoice-print h2,
+        .invoice-print h3 {
+            margin: 0;
+            color: var(--text);
+        }
+        .invoice-print h1 {
+            font-size: 2rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 10px;
+        }
+        .invoice-print p,
+        .invoice-print span {
+            margin: 3px 0;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+        .invoice-print .invoice-header-top {
+            position: relative;
+            margin-bottom: 26px;
+            min-height: 150px;
+            padding: 0 16px;
+        }
+        .invoice-print .invoice-logo {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: auto;
+            min-width: 120px;
+            max-width: 180px;
+            z-index: 2;
+        }
+        .invoice-print .invoice-logo img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+        .invoice-print .company-details-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(80%, 640px);
+            max-width: 80%;
+            text-align: center;
+            padding: 0 24px;
+            z-index: 1;
+        }
+        .invoice-print .company-details-center h1 {
+            font-size: 1.65rem;
+            margin-bottom: 6px;
+        }
+        .invoice-print .company-details-center p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .invoice-print .invoice-meta-block {
+            text-align: right;
+        }
+        .invoice-print .invoice-meta-block h2,
+        .invoice-print .client-block h2 {
+            color: var(--brand);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        .invoice-print .invoice-meta-block span,
+        .invoice-print .client-block span {
+            display: block;
+            font-size: 0.9rem;
+        }
+        .invoice-print .details-row {
+            display: grid;
+            grid-template-columns: 1fr 260px;
+            gap: 24px;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+        .invoice-print .client-block {
+            margin-bottom: 0;
+        }
+        .invoice-print .client-block .client-columns {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .invoice-print .client-block .client-columns div {
+            display: grid;
+            gap: 6px;
+        }
+        .invoice-print .client-block strong {
+            font-weight: 700;
+            color: var(--text);
+        }
+        .invoice-print table {
+            width: 100%;
+            min-width: 0 !important;
+            border-collapse: collapse;
+            margin-top: 20px;
+            table-layout: fixed;
+        }
+        .invoice-print th,
+        .invoice-print td {
+            padding: 12px 10px;
+            border: 1px solid var(--border);
+            text-align: left;
+            font-size: 0.9rem;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            white-space: normal;
+        }
+        .invoice-print th {
+            background: var(--brand);
+            color: var(--white);
+            font-weight: 700;
+        }
+        .invoice-print tbody tr:nth-child(odd) {
+            background: #f8faf9;
+        }
+        .invoice-print .totals {
+            margin-top: 22px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .invoice-print .totals td {
+            border: none;
+            padding: 10px 12px;
+        }
+        .invoice-print .totals .label {
+            text-align: right;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .invoice-print .totals .value {
+            width: 180px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .invoice-print .totals tr.total .label,
+        .invoice-print .totals tr.total .value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .invoice-print .amount-words {
+            margin-top: 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        @media (max-width: 900px) {
+            .section-grid, .cards-row { grid-template-columns: 1fr; }
+            .invoice-meta { text-align: left; }
+            .total-panel { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page" id="invoice-page">
+        <div class="header">
+            <div>
+                <h1>Travel & Tourism Invoice</h1>
+                <p class="meta-note">Upload your logo to use it in the downloaded PDF.</p>
+                <div style="margin-top: 12px; display:flex; gap: 10px; align-items:center; flex-wrap:wrap;">
+                    <label for="company-logo" style="font-size:0.9rem; color:var(--muted);">Logo</label>
+                    <input id="company-logo" type="file" accept="image/*" style="padding:6px 8px; border:1px solid var(--border); border-radius:8px;" />
+                </div>
+            </div>
+            <div class="invoice-meta">
+                <label for="invoice-number">Invoice #</label>
+                <input id="invoice-number" type="text" value="2026/0001" />
+                <label for="invoice-date">Invoice Date</label>
+                <input id="invoice-date" type="date" value="2026-06-20" />
+                <label for="due-date">Due Date</label>
+                <input id="due-date" type="date" value="2026-07-05" />
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Information</div>
+            <div class="section-grid">
+                <div class="card">
+                    <div class="section-title" style="color: #0f6a44;">Client Details (Billed To)</div>
+                    <div class="field-group">
+                        <label for="client-name">Name</label>
+                        <input id="client-name" type="text" placeholder="Client Name" />
+                        <label for="client-address">Address</label>
+                        <input id="client-address" type="text" placeholder="Address (Optional)" />
+                        <label for="client-city">City</label>
+                        <input id="client-city" type="text" placeholder="City (Optional)" />
+                        <label for="client-state">State</label>
+                        <input id="client-state" type="text" placeholder="State (Optional)" />
+                        <label for="client-postal">Postal Code</label>
+                        <input id="client-postal" type="text" placeholder="Postal Code (Optional)" />
+                        <label for="client-mobile">Mobile</label>
+                        <input id="client-mobile" type="text" placeholder="Add Mobile" />
+                        <label for="client-email">Email</label>
+                        <input id="client-email" type="text" placeholder="Add Email" />
+                        <label for="client-gst">GST</label>
+                        <input id="client-gst" type="text" placeholder="Add GST" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Settings</div>
+            <div class="cards-row">
+                <div>
+                    <label for="invoice-type">Invoice Type</label>
+                    <input id="invoice-type" type="text" value="TRAVEL PACKAGE" placeholder="Invoice Type" />
+                </div>
+                <div>
+                    <label>Details Type</label>
+                    <select id="details-type">
+                        <option value="Destination Details">Destination Details</option>
+                        <option value="Service Details">Service Details</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title details">Destination Details</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th class="destination-label">Destination</th>
+                            <th>Rate</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-body">
+                        <tr>
+                            <td>1</td>
+                            <td><input type="text" class="destination" placeholder="Destination" value="Goa" /></td>
+                            <td><input type="number" class="rate" min="0" value="15000" /></td>
+                            <td><input type="number" class="quantity" min="1" value="2" /></td>
+                            <td class="line-total">₹ 30000</td>
+                            <td><button class="secondary small-btn" onclick="removeRow(event)">🗑</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="product-summary">
+                <div><span>Subtotal:</span> <span id="product-subtotal">₹ 30,000.00</span></div>
+                <div><span>Total:</span> <span id="product-total">₹ 30,000.00</span></div>
+            </div>
+            <div style="margin-top: 12px; display:flex; justify-content: flex-start; flex-wrap: wrap; gap: 12px;">
+                <button type="button" onclick="addItemRow()" class="secondary">+ Add Item</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="button-row">
+                <button type="button" onclick="setExtra('charge')">Add Charges</button>
+                <button type="button" onclick="setExtra('discount')">Add Discount</button>
+                <button type="button" onclick="setExtra('tax')">Add Taxes</button>
+                <button type="button" onclick="setExtra('shipping')">Add Shipping</button>
+                <button type="button" onclick="openPaymentPopup('Cash')">Cash Paid</button>
+                <button type="button" onclick="openPaymentPopup('UPI')">UPI Paid</button>
+                <button type="button" onclick="downloadInvoice()">Download PDF</button>
+            </div>
+        </div>
+        <div id="extra-modal" hidden>
+            <div style="width:100%; max-width:420px; background:#fff; border-radius:18px; padding:24px; box-shadow:0 16px 48px rgba(0,0,0,0.24);">
+                <h3 id="extra-modal-title" style="margin:0 0 16px; font-size:1.1rem; color:#103531;">Enter amount</h3>
+                <div style="display:grid; gap:14px;">
+                    <div class="field-group">
+                        <label for="extra-amount">Amount</label>
+                        <input id="extra-amount" type="number" min="0" step="0.01" placeholder="Enter amount" />
+                    </div>
+                    <div class="field-group">
+                        <label for="extra-percent">Percent of Subtotal</label>
+                        <input id="extra-percent" type="number" min="0" step="0.01" placeholder="Enter percent" />
+                    </div>
+                </div>
+                <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" onclick="closeExtraPopup()" class="secondary" style="background:#777;">Cancel</button>
+                    <button type="button" onclick="applyExtraPopup()">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="payment-modal" hidden>
+            <div style="width:100%; max-width:420px; background:#fff; border-radius:18px; padding:24px; box-shadow:0 16px 48px rgba(0,0,0,0.24);">
+                <h3 style="margin:0 0 16px; font-size:1.1rem; color:#103531;">Paid Amount</h3>
+                <div class="popup-field-group">
+                    <label for="payment-input">Paid Amount</label>
+                    <input id="payment-input" type="number" min="0" step="0.01" placeholder="Enter paid amount" />
+                </div>
+                <div style="margin-top:20px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <button type="button" onclick="closePaymentPopup()" class="secondary" style="background:#777;">Cancel</button>
+                    <button type="button" onclick="setTwentyPercentPaid()" class="secondary">20% Paid</button>
+                    <button type="button" onclick="setFullyPaid()" class="secondary">Fully Paid</button>
+                    <button type="button" onclick="applyPaymentPopup()">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="total-panel">
+            <div class="totals">
+                <div class="totals-row subtotal"><span>Subtotal</span><span id="subtotal">₹ 30000</span></div>
+                <div class="totals-row"><span>Additional Charges</span><span id="charges">₹ 0</span></div>
+                <div class="totals-row"><span>Discount</span><span id="discount">-₹ 0</span></div>
+                <div class="totals-row"><span>Taxes</span><span id="taxes">₹ 0</span></div>
+                <div class="totals-row"><span>Shipping</span><span id="shipping">₹ 0</span></div>
+                <div class="totals-row total"><span>Total</span><span id="grand-total">₹ 30000</span></div>
+                <div id="payment-summary"></div>
+                <div class="totals-row balance-due"><span>Balance Due</span><span id="balance-due">₹ 30000</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        const currencySymbols = {
+            INR: '₹',
+            USD: '$',
+            EUR: '€'
+        };
+        const currencyLocales = {
+            INR: 'en-IN',
+            USD: 'en-US',
+            EUR: 'de-DE'
+        };
+        const state = {
+            charges: 0,
+            discount: 0,
+            tax: 0,
+            shipping: 0,
+            currency: 'INR',
+            logoData: '',
+            payments: []
+        };
+        const pdfCompany = {
+            name: 'TripxTour',
+            address: 'Gandhi Nagar',
+            city: 'Ganaur',
+            state: 'Haryana',
+            postal: '131101',
+            mobile: '9817066542',
+            email: 'tripxtourofficial@gmail.com',
+            gst: ''
+        };
+        const itemsBody = document.getElementById('items-body');
+        const subtotalEl = document.getElementById('subtotal');
+        const chargesEl = document.getElementById('charges');
+        const discountEl = document.getElementById('discount');
+        const taxesEl = document.getElementById('taxes');
+        const shippingEl = document.getElementById('shipping');
+        const grandTotalEl = document.getElementById('grand-total');
+        const extraModal = document.getElementById('extra-modal');
+        const extraModalTitle = document.getElementById('extra-modal-title');
+        const extraAmountInput = document.getElementById('extra-amount');
+        const extraPercentInput = document.getElementById('extra-percent');
+        const paymentModal = document.getElementById('payment-modal');
+        const paymentModalTitle = paymentModal.querySelector('h3');
+        const paymentAmountInput = document.getElementById('payment-input');
+        const detailsTypeSelect = document.getElementById('details-type');
+        const detailsSectionTitle = document.querySelector('.section-title.details');
+        const destinationLabelCells = document.querySelectorAll('.destination-label');
+        let currentPaymentMode = 'Cash';
+        const detailsPresets = {
+            'Destination Details': [
+                { destination: 'Goa', rate: 15000, quantity: 2 },
+                { destination: 'Manali', rate: 6999, quantity: 1 }
+            ],
+            'Service Details': [
+                { destination: 'Airport Pickup', rate: 1200, quantity: 1 },
+                { destination: 'Hotel Transfer', rate: 1800, quantity: 1 }
+            ]
+        };
+
+        function formatMoney(value) {
+            const symbol = currencySymbols[state.currency] || '';
+            const locale = currencyLocales[state.currency] || 'en-IN';
+            return symbol + ' ' + Number(value).toLocaleString(locale, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+        }
+
+        function updateTotals() {
+            const rows = Array.from(itemsBody.querySelectorAll('tr'));
+            let subtotal = 0;
+            let itemIndex = 0;
+            rows.forEach(row => {
+                const isPaymentRow = row.classList.contains('payment-row');
+                if (isPaymentRow) {
+                    const paymentId = row.dataset.paymentId;
+                    const payment = state.payments.find(payment => payment.id === paymentId) || { amount: 0 };
+                    row.querySelector('.line-total').textContent = formatMoney(payment.amount);
+                } else {
+                    itemIndex += 1;
+                    const rate = Number(row.querySelector('.rate').value) || 0;
+                    const quantity = Number(row.querySelector('.quantity').value) || 0;
+                    const lineTotal = rate * quantity;
+                    subtotal += lineTotal;
+                    row.querySelector('.line-total').textContent = formatMoney(lineTotal);
+                    row.querySelector('td:first-child').textContent = itemIndex;
+                }
+            });
+            subtotalEl.textContent = formatMoney(subtotal);
+
+            const totalCharges = Number(state.charges) || 0;
+            const totalDiscount = Number(state.discount) || 0;
+            const totalTax = Number(state.tax) || 0;
+            const totalShipping = Number(state.shipping) || 0;
+            const paymentsByMode = state.payments.reduce((acc, payment) => {
+                const mode = payment.mode || 'Cash';
+                acc[mode] = (acc[mode] || 0) + Number(payment.amount || 0);
+                return acc;
+            }, {});
+            const paidAmount = Object.values(paymentsByMode).reduce((sum, amount) => sum + amount, 0);
+
+            chargesEl.textContent = formatMoney(totalCharges);
+            discountEl.textContent = '-'+formatMoney(totalDiscount);
+            taxesEl.textContent = formatMoney(totalTax);
+            shippingEl.textContent = formatMoney(totalShipping);
+
+            const grandTotal = subtotal + totalCharges + totalTax + totalShipping - totalDiscount;
+            grandTotalEl.textContent = formatMoney(grandTotal);
+
+            const paymentSummaryEl = document.getElementById('payment-summary');
+            const balanceDueDisplay = document.getElementById('balance-due');
+            if (paymentSummaryEl) {
+                paymentSummaryEl.innerHTML = Object.keys(paymentsByMode).length > 0
+                    ? Object.entries(paymentsByMode).map(([mode, amount]) => `
+                        <div class="totals-row"><span>Paid Amount (${mode})</span><span>${formatMoney(amount)}</span></div>`).join('')
+                    : `<div class="totals-row"><span>Paid Amount</span><span>${formatMoney(0)}</span></div>`;
+            }
+            if (balanceDueDisplay) balanceDueDisplay.textContent = formatMoney(Math.max(grandTotal - paidAmount, 0));
+
+            const productSubtotalEl = document.getElementById('product-subtotal');
+            const productTotalEl = document.getElementById('product-total');
+            if (productSubtotalEl) productSubtotalEl.textContent = formatMoney(subtotal);
+            if (productTotalEl) productTotalEl.textContent = formatMoney(grandTotal);
+        }
+
+        function addItemRow(data = { destination: '', rate: 0, quantity: 1 }) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td></td>
+                <td><input type="text" class="destination" placeholder="Destination" value="${data.destination}" /></td>
+                <td><input type="number" class="rate" min="0" value="${data.rate}" /></td>
+                <td><input type="number" class="quantity" min="1" value="${data.quantity}" /></td>
+                <td class="line-total">${formatMoney(data.rate * data.quantity)}</td>
+                <td><button class="secondary small-btn" onclick="removeRow(event)">🗑</button></td>
+            `;
+            itemsBody.appendChild(row);
+            row.querySelectorAll('input').forEach(input => input.addEventListener('input', updateTotals));
+            updateTotals();
+        }
+
+        function removeRow(event) {
+            const button = event.currentTarget;
+            const row = button.closest('tr');
+            if (!row) return;
+            if (itemsBody.children.length === 1) return;
+            if (row.classList.contains('payment-row')) {
+                const paymentId = row.dataset.paymentId;
+                state.payments = state.payments.filter(payment => payment.id !== paymentId);
+            }
+            row.remove();
+            updateTotals();
+        }
+
+        function setExtra(type) {
+            const typeMap = {
+                charge: 'charges',
+                discount: 'discount',
+                tax: 'tax',
+                shipping: 'shipping'
+            };
+            currentExtraType = typeMap[type];
+            if (!currentExtraType) return;
+            extraModalTitle.textContent = `Enter ${type === 'charge' ? 'Charges' : type.charAt(0).toUpperCase() + type.slice(1)}`;
+            extraAmountInput.value = '';
+            extraPercentInput.value = '';
+            extraModal.hidden = false;
+        }
+
+        function buildPrintableInvoice() {
+            const companyName = pdfCompany.name;
+            const companyAddress = pdfCompany.address;
+            const companyCity = pdfCompany.city;
+            const companyState = pdfCompany.state;
+            const companyPostal = pdfCompany.postal;
+            const companyMobile = pdfCompany.mobile;
+            const companyEmail = pdfCompany.email;
+            const companyGst = pdfCompany.gst;
+            const clientName = document.getElementById('client-name').value;
+            const clientAddress = document.getElementById('client-address').value;
+            const clientCity = document.getElementById('client-city').value;
+            const clientState = document.getElementById('client-state').value;
+            const clientPostal = document.getElementById('client-postal').value;
+            const clientMobile = document.getElementById('client-mobile').value;
+            const clientEmail = document.getElementById('client-email').value;
+            const clientGst = document.getElementById('client-gst').value;
+            const invoiceNumber = document.getElementById('invoice-number').value || '2026/0001';
+            const dateFormat = 'DD-MM-YYYY';
+            const invoiceDate = document.getElementById('invoice-date').value;
+            const dueDate = document.getElementById('due-date').value;
+            const type = document.getElementById('invoice-type').value;
+            const rows = Array.from(itemsBody.querySelectorAll('tr'));
+            const items = [];
+            const paymentItems = [];
+            rows.forEach(row => {
+                if (row.classList.contains('payment-row')) {
+                    const paymentId = row.dataset.paymentId;
+                    const payment = state.payments.find(item => item.id === paymentId);
+                    if (payment) {
+                        paymentItems.push(payment);
+                    }
+                } else {
+                    items.push({
+                        destination: (row.querySelector('.destination')?.value || '').trim() || '-',
+                        rate: Number(row.querySelector('.rate')?.value) || 0,
+                        quantity: Number(row.querySelector('.quantity')?.value) || 0,
+                        total: (Number(row.querySelector('.rate')?.value) || 0) * (Number(row.querySelector('.quantity')?.value) || 0)
+                    });
+                }
+            });
+            const currency = currencySymbols[state.currency] || '₹';
+            const locale = currencyLocales[state.currency] || 'en-IN';
+            const subtotalAmount = items.reduce((sum, item) => sum + item.total, 0);
+            const totalCharges = Number(state.charges) || 0;
+            const totalDiscount = Number(state.discount) || 0;
+            const totalTax = Number(state.tax) || 0;
+            const totalShipping = Number(state.shipping) || 0;
+            const paymentsByMode = state.payments.reduce((acc, payment) => {
+                const mode = payment.mode || 'Cash';
+                acc[mode] = (acc[mode] || 0) + Number(payment.amount || 0);
+                return acc;
+            }, {});
+            const paidAmount = Object.values(paymentsByMode).reduce((sum, amount) => sum + amount, 0);
+            const paymentSummaryRowsHtml = Object.entries(paymentsByMode).map(([mode, amount]) => `
+                <tr>
+                    <td class="label">Paid Amount (${mode})</td>
+                    <td class="value">${formatMoney(amount)}</td>
+                </tr>`).join('');
+            const paymentSectionHtml = Object.keys(paymentsByMode).length > 0 ? `
+                    <div style="margin-top:24px;">
+                        <h2 style="margin-bottom:10px; color: var(--brand); font-size:1rem;">Payment Summary</h2>
+                        <table class="totals" style="border:none; width:100%; margin-top:0;">
+                            ${paymentSummaryRowsHtml}
+                        </table>
+                    </div>` : '';
+            const grandTotal = subtotalAmount + totalCharges + totalTax + totalShipping - totalDiscount;
+            const balanceDue = Math.max(grandTotal - paidAmount, 0);
+            const amountWords = numberToWords(grandTotal);
+            const defaultLogoPath = 'Tripxtour logo.png';
+            const logoHtml = state.logoData
+                ? `<img src="${state.logoData}" alt="Logo" style="max-width:160px; height:auto; display:block; margin-bottom:8px;" />`
+                : `<img src="${defaultLogoPath}" alt="TripxTour Logo" style="max-width:160px; height:auto; display:block; margin-bottom:8px;" />`;
+
+            const detailsLabel = detailsTypeSelect.value === 'Service Details' ? 'Service' : 'Destination';
+            const rowsHtml = items.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.destination}</td>
+                    <td>${currency} ${item.rate.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td>${item.quantity}</td>
+                    <td>${currency} ${item.total.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>`).join('');
+            return `
+                <div class="invoice-print" id="invoice-print" style="width:760px; background:#fff; box-sizing:border-box;">
+                    <div class="invoice-header-top">
+                        <div class="invoice-logo">
+                            ${logoHtml}
+                        </div>
+                        <div class="company-details-center">
+                            <h1>${companyName}</h1>
+                            ${companyAddress ? `<p>${companyAddress}</p>` : ''}
+                            ${companyCity || companyState || companyPostal ? `<p>${[companyCity, companyState, companyPostal].filter(Boolean).join(', ')}</p>` : ''}
+                            ${companyMobile ? `<p>Mobile: ${companyMobile}</p>` : ''}
+                            ${companyEmail ? `<p>Email: ${companyEmail}</p>` : ''}
+                            ${companyGst ? `<p>GST: ${companyGst}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="details-row">
+                        <div class="client-block">
+                            <h2>Client Details (Shipped To)</h2>
+                            <div class="client-columns">
+                                <div>
+                                    <span><strong>Name:</strong> ${clientName || '-'}</span>
+                                    <span><strong>Address:</strong> ${clientAddress || '-'}</span>
+                                </div>
+                                <div>
+                                    <span><strong>City:</strong> ${clientCity || '-'}</span>
+                                    <span><strong>State:</strong> ${clientState || '-'}</span>
+                                    <span><strong>Postal Code:</strong> ${clientPostal || '-'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="invoice-meta-block">
+                            <h2>Invoice Details</h2>
+                            <span><strong>Invoice #:</strong> ${invoiceNumber}</span>
+                            <span><strong>Creation Date:</strong> ${formatDate(invoiceDate, dateFormat)}</span>
+                            <span><strong>Due Date:</strong> ${formatDate(dueDate, dateFormat)}</span>
+                            <span><strong>Invoice Type:</strong> ${type}</span>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto; width:100%;">
+                        <table style="width:100%;border-collapse:collapse;table-layout:fixed; margin-top:10px;">
+                        <thead>
+                            <tr>
+                                <th style="width:8%">S.No</th>
+                                <th style="width:42%">${detailsLabel}</th>
+                                <th style="width:16%">Rate</th>
+                                <th style="width:16%">Quantity</th>
+                                <th style="width:18%">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                    <table class="totals" style="border:none; width:100%; margin-top:18px;">
+                        <tr class="subtotal"><td class="label"><strong>Subtotal</strong></td><td class="value">${formatMoney(subtotalAmount)}</td></tr>
+                        <tr><td class="label">Additional Charges</td><td class="value">${formatMoney(totalCharges)}</td></tr>
+                        <tr><td class="label">Discount</td><td class="value">${formatMoney(totalDiscount)}</td></tr>
+                        <tr><td class="label">Taxes</td><td class="value">${formatMoney(totalTax)}</td></tr>
+                        <tr><td class="label">Shipping</td><td class="value">${formatMoney(totalShipping)}</td></tr>
+                        <tr class="total"><td class="label"><strong>Total</strong></td><td class="value"><strong>${formatMoney(grandTotal)}</strong></td></tr>
+                        <tr class="balance-due"><td class="label"><strong>Balance Due</strong></td><td class="value">${formatMoney(balanceDue)}</td></tr>
+                    </table>
+                    ${paymentSectionHtml}
+                    <p class="amount-words">Amount In Words: ${amountWords} Only.</p>
+                </div>`;
+        }
+
+        function downloadInvoice() {
+            const html = buildPrintableInvoice();
+            const container = document.createElement('div');
+            container.style.position = 'fixed';
+            container.style.left = '0';
+            container.style.top = '0';
+            container.style.opacity = '0';
+            container.style.pointerEvents = 'none';
+            container.style.zIndex = '-1';
+            container.style.width = '760px';
+            container.innerHTML = html;
+            document.body.appendChild(container);
+            const printElement = container.querySelector('#invoice-print');
+            printElement.style.display = 'block';
+            const filename = `invoice-${document.getElementById('invoice-number').value || 'travel'}.pdf`;
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const margin = 12;
+
+            html2canvas(printElement, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                width: printElement.getBoundingClientRect().width,
+                windowWidth: document.documentElement.clientWidth,
+                windowHeight: document.documentElement.clientHeight,
+            }).then(canvas => {
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                const ratio = (pdfWidth - margin * 2) / canvasWidth;
+                const pageCanvasHeight = Math.floor((pdfHeight - margin * 2) / ratio);
+                let position = 0;
+                let pageIndex = 0;
+
+                while (position < canvasHeight) {
+                    const pageCanvas = document.createElement('canvas');
+                    pageCanvas.width = canvasWidth;
+                    pageCanvas.height = Math.min(pageCanvasHeight, canvasHeight - position);
+                    const ctx = pageCanvas.getContext('2d');
+                    ctx.drawImage(canvas, 0, position, canvasWidth, pageCanvas.height, 0, 0, canvasWidth, pageCanvas.height);
+                    const imgData = pageCanvas.toDataURL('image/png');
+                    const renderHeight = pageCanvas.height * ratio;
+                    if (pageIndex > 0) {
+                        pdf.addPage();
+                    }
+                    pdf.addImage(imgData, 'PNG', margin, margin, pdfWidth - margin * 2, renderHeight);
+                    position += pageCanvasHeight;
+                    pageIndex += 1;
+                }
+                pdf.save(filename);
+                document.body.removeChild(container);
+            }).catch(err => {
+                document.body.removeChild(container);
+                alert('PDF export failed: ' + err.message);
+            });
+        }
+
+        function formatDate(value, format = 'YYYY-MM-DD') {
+            if (!value) return '';
+            const date = new Date(value);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            if (format === 'DD/MM/YYYY') return `${day}/${month}/${year}`;
+            if (format === 'MM/DD/YYYY') return `${month}/${day}/${year}`;
+            return `${year}-${month}-${day}`;
+        }
+
+        function numberToWords(amount) {
+            const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+            const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+            if (amount === 0) return 'Zero';
+            function convertHundred(num) {
+                let str = '';
+                if (num > 99) {
+                    str += ones[Math.floor(num / 100)] + ' Hundred ';
+                    num %= 100;
+                }
+                if (num > 19) {
+                    str += tens[Math.floor(num / 10)] + ' ' + ones[num % 10];
+                } else {
+                    str += ones[num];
+                }
+                return str.trim();
+            }
+            const units = ['Crore', 'Lakh', 'Thousand', ''];
+            const divisors = [10000000, 100000, 1000, 1];
+            let result = '';
+            let remaining = amount;
+            for (let i = 0; i < divisors.length; i++) {
+                const divisor = divisors[i];
+                const value = Math.floor(remaining / divisor);
+                if (value > 0) {
+                    result += convertHundred(value) + ' ' + units[i] + ' ';
+                    remaining %= divisor;
+                }
+            }
+            return result.trim();
+        }
+
+        let currentExtraType = '';
+
+        function closeExtraPopup() {
+            extraModal.hidden = true;
+            currentExtraType = '';
+        }
+
+        function applyExtraPopup() {
+            const subtotal = parseFloat(subtotalEl.textContent.replace(/[₹,]/g, '')) || 0;
+            const amountValue = Number(extraAmountInput.value);
+            const percentValue = Number(extraPercentInput.value);
+            if (!Number.isFinite(amountValue) && !Number.isFinite(percentValue)) {
+                return alert('Enter an amount or a percentage.');
+            }
+            if (amountValue > 0) {
+                state[currentExtraType] = amountValue;
+            } else if (percentValue > 0) {
+                state[currentExtraType] = subtotal * percentValue / 100;
+            } else {
+                return alert('Enter either an amount or a percentage greater than 0.');
+            }
+            updateTotals();
+            closeExtraPopup();
+        }
+
+        function openPaymentPopup(mode) {
+            currentPaymentMode = mode || 'Cash';
+            paymentModalTitle.textContent = `Paid Amount - ${currentPaymentMode}`;
+            paymentModal.hidden = false;
+            paymentAmountInput.value = '';
+        }
+
+        function closePaymentPopup() {
+            paymentModal.hidden = true;
+        }
+
+        function getInvoiceGrandTotal() {
+            const rows = Array.from(itemsBody.querySelectorAll('tr'));
+            let subtotal = 0;
+            rows.forEach(row => {
+                if (!row.classList.contains('payment-row')) {
+                    const rate = Number(row.querySelector('.rate').value) || 0;
+                    const quantity = Number(row.querySelector('.quantity').value) || 0;
+                    subtotal += rate * quantity;
+                }
+            });
+            const totalCharges = Number(state.charges) || 0;
+            const totalDiscount = Number(state.discount) || 0;
+            const totalTax = Number(state.tax) || 0;
+            const totalShipping = Number(state.shipping) || 0;
+            return subtotal + totalCharges + totalTax + totalShipping - totalDiscount;
+        }
+
+        function setFullyPaid() {
+            const fullTotal = getInvoiceGrandTotal();
+            const alreadyPaid = state.payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+            paymentAmountInput.value = Math.max(fullTotal - alreadyPaid, 0).toFixed(2);
+        }
+
+        function setTwentyPercentPaid() {
+            const fullTotal = getInvoiceGrandTotal();
+            const alreadyPaid = state.payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+            const remaining = Math.max(fullTotal - alreadyPaid, 0);
+            const twentyPercent = fullTotal * 0.2;
+            paymentAmountInput.value = Math.min(twentyPercent, remaining).toFixed(2);
+        }
+
+        function applyPaymentPopup() {
+            const amount = Number(paymentAmountInput.value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                return alert('Enter a valid paid amount.');
+            }
+            const fullTotal = getInvoiceGrandTotal();
+            const alreadyPaid = state.payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+            if (alreadyPaid + amount > fullTotal + 0.0001) {
+                return alert('Total paid amount cannot exceed the invoice total.');
+            }
+            const payment = {
+                id: `payment-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                mode: currentPaymentMode,
+                amount
+            };
+            state.payments.push(payment);
+            addPaymentRow(payment);
+            updateTotals();
+            closePaymentPopup();
+        }
+
+        function addPaymentRow(payment) {
+            const row = document.createElement('tr');
+            row.classList.add('payment-row');
+            row.dataset.paymentId = payment.id;
+            row.innerHTML = `
+                <td></td>
+                <td><input type="text" class="destination" value="${payment.mode} Payment" readonly /></td>
+                <td><input type="number" class="rate" min="0" value="0" readonly /></td>
+                <td><input type="number" class="quantity" min="1" value="1" readonly /></td>
+                <td class="line-total">${formatMoney(payment.amount)}</td>
+                <td><button class="secondary small-btn" onclick="removeRow(event)">🗑</button></td>
+            `;
+            itemsBody.appendChild(row);
+        }
+
+        function populateDetailsRows(type) {
+            const presets = detailsPresets[type] || [];
+            itemsBody.innerHTML = '';
+            if (presets.length === 0) {
+                addItemRow();
+                return;
+            }
+            presets.forEach(item => addItemRow(item));
+        }
+
+        function updateDetailsType() {
+            const selected = detailsTypeSelect.value || 'Destination Details';
+            detailsSectionTitle.textContent = selected;
+            const label = selected === 'Service Details' ? 'Service' : 'Destination';
+            destinationLabelCells.forEach(cell => cell.textContent = label);
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                state.logoData = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.querySelectorAll('#items-body input').forEach(input => input.addEventListener('input', updateTotals));
+        detailsTypeSelect.addEventListener('change', updateDetailsType);
+        document.getElementById('company-logo').addEventListener('change', handleLogoUpload);
+        updateDetailsType();
+        updateTotals();
+    </script>
+</body>
+</html>
